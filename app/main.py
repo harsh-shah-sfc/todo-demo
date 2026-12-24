@@ -7,6 +7,7 @@ from app.database.supabase_client import (
     initialize_supabase,
     close_supabase
 )
+from app.routes.auth_routes import router as auth_router
 from app.routes.todo_routes import router as todo_router
 
 logging.basicConfig(level=logging.INFO)
@@ -34,4 +35,5 @@ async def home():
     return {"message": "Todo API is running"}
 
 
+app.include_router(auth_router)
 app.include_router(todo_router)

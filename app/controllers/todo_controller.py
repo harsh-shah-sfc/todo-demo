@@ -9,9 +9,9 @@ from app.services import todo_service
 logger = logging.getLogger(__name__)
 
 
-async def get_todos():
+async def get_todos(user_id: UUID):
     try:
-        return await todo_service.get_all_todos()
+        return await todo_service.get_all_todos(user_id)
 
     except Exception as exc:
         logger.exception("Failed to fetch todos")
@@ -21,9 +21,9 @@ async def get_todos():
         ) from exc
 
 
-async def get_todo(todo_id: UUID):
+async def get_todo(user_id: UUID, todo_id: UUID):
     try:
-        todos = await todo_service.get_todo_by_id(todo_id)
+        todos = await todo_service.get_todo_by_id(user_id, todo_id)
 
         if not todos:
             raise HTTPException(
@@ -44,10 +44,11 @@ async def get_todo(todo_id: UUID):
         ) from exc
 
 
-async def create_todo(todo: TodoCreate):
+async def create_todo(user_id: UUID, todo: TodoCreate):
     try:
         return (
             await todo_service.create_todo(
+                user_id,
                 todo.model_dump()
             )
         )[0]
@@ -60,7 +61,7 @@ async def create_todo(todo: TodoCreate):
         ) from exc
 
 
-async def update_todo(todo_id: UUID, todo: TodoUpdate):
+async def update_todo(user_id: UUID, todo_id: UUID, todo: TodoUpdate):
     try:
         update_data = todo.model_dump(exclude_unset=True)
 
@@ -71,6 +72,7 @@ async def update_todo(todo_id: UUID, todo: TodoUpdate):
             )
 
         updated = await todo_service.update_todo(
+            user_id,
             todo_id,
             update_data
         )
@@ -94,9 +96,9 @@ async def update_todo(todo_id: UUID, todo: TodoUpdate):
         ) from exc
 
 
-async def delete_todo(todo_id: UUID):
+async def delete_todo(user_id: UUID, todo_id: UUID):
     try:
-        deleted = await todo_service.delete_todo(todo_id)
+        deleted = await todo_service.delete_todo(user_id, todo_id)
 
         if not deleted:
             raise HTTPException(
